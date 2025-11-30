@@ -1,0 +1,258 @@
+/* Prioritiq Color Theme (Calm Professional C) */
+
+/* Light theme */
+:root{
+  --brand-900:#0F4C81;
+  --brand-500:#4C6EF5;
+  --brand-400:#06B6D4;
+  --accent-2:#FB923C;
+
+  --bg:#F4F7FB;
+  --surface:#FFFFFF;
+  --card:#F7FAFC;
+
+  --success:#059669;
+  --warning:#D97706;
+  --danger:#DC2626;
+
+  --text-primary:#0F1724;
+  --text-muted:#7C8797;
+
+  --glass: rgba(15,20,36,0.03);
+}
+
+/* Dark theme */
+:root[data-theme="dark"]{
+  --brand-900:#A8C2E8;
+  --brand-500:#60A5FA;
+  --brand-400:#06B6D4;
+  --accent-2:#FB923C;
+
+  --bg:#071029;
+  --surface:#0F1724;
+  --card:#0B1220;
+
+  --success:#16A34A;
+  --warning:#F59E0B;
+  --danger:#EF4444;
+
+  --text-primary:#E6EEF8;
+  --text-muted:#94A3B8;
+
+  --glass: rgba(255,255,255,0.03);
+}
+
+body{
+  margin:0;
+  font-family:Inter,system-ui,Arial;
+  background:var(--bg);
+  color:var(--text-primary);
+}
+
+.container{
+  max-width:1200px;
+  margin:32px auto;
+  padding:20px;
+}
+
+/* ---- HEADER ---- */
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:24px;
+}
+
+.brand{
+  display:flex;
+  align-items:flex-start;
+}
+
+h1{
+  margin:0;
+  font-size:24px;
+  color:var(--brand-900);
+}
+
+.tag{
+  margin:0;
+  font-size:14px;
+  color:var(--text-muted);
+}
+
+.right-controls{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+/* ---- CONTROLS ---- */
+.controls{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  margin-bottom:18px;
+}
+
+.controls .left{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+select, textarea{
+  background:var(--surface);
+  border:1px solid rgba(15,20,36,0.07);
+  padding:8px 10px;
+  border-radius:8px;
+  color:var(--text-primary);
+}
+
+.checkbox{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:var(--text-muted);
+}
+
+.btn-primary{
+  background:linear-gradient(90deg,var(--brand-500),var(--brand-400));
+  color:white;
+  border:none;
+  padding:8px 12px;
+  border-radius:10px;
+  font-weight:600;
+}
+
+button.ghost{
+  background:none;
+  border:1px solid rgba(20,20,36,0.1);
+  padding:8px 12px;
+  border-radius:8px;
+  color:var(--text-muted);
+}
+
+/* ---- TRUST TOGGLE ---- */
+.trust-head{
+  font-size:13px;
+  color:var(--text-muted);
+  margin-bottom:6px;
+}
+
+.weights-legend{
+  display:flex;
+  gap:8px;
+}
+
+/* Pills for strategy weights */
+.weight-pill{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:linear-gradient(180deg, rgba(6,182,212,0.06), rgba(244,247,251,0.02));
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:13px;
+  color:var(--text-muted);
+}
+
+.weight-bar{
+  width:80px;
+  height:8px;
+  background:rgba(0,0,0,0.05);
+  border-radius:8px;
+  overflow:hidden;
+}
+
+.weight-fill{
+  height:100%;
+  background:var(--brand-500);
+  width:0%;
+  transition:width .6s cubic-bezier(.2,.9,.25,1);
+}
+
+/* ---- INPUT ---- */
+.input-area textarea{
+  width:100%;
+  border-radius:10px;
+  padding:10px;
+  font-family:monospace;
+  font-size:14px;
+}
+
+/* ---- RESULTS ---- */
+.output{
+  margin-top:20px;
+  background:var(--surface);
+  padding:16px;
+  border-radius:10px;
+  border:1px solid rgba(15,20,36,0.05);
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+
+thead th{
+  text-align:left;
+  padding:10px;
+  color:var(--text-muted);
+}
+
+tbody td{
+  padding:10px;
+  border-bottom:1px solid rgba(20,20,36,0.06);
+}
+
+tbody tr:hover{
+  background:var(--glass);
+  cursor:pointer;
+}
+
+/* ---- SCORE COLORS ---- */
+.score-high{ color:var(--success); font-weight:700; }
+.score-med{ color:var(--warning); font-weight:700; }
+.score-low{ color:var(--text-muted); }
+
+/* ---- HIGHLIGHT ---- */
+.col.highlight{
+  background:linear-gradient(90deg, rgba(76,110,245,0.06), rgba(251,146,60,0.02));
+}
+
+/* ---- RADAR CHART ---- */
+.radar-svg{ width:72px; height:72px; }
+
+/* ---- MODAL ---- */
+.dep-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.5);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+.dep-modal.show{ display:flex; }
+
+.dep-modal-inner{
+  background:var(--surface);
+  padding:20px;
+  border-radius:12px;
+  width:min(900px,95%);
+}
+
+.dep-canvas{
+  background:rgba(0,0,0,0.03);
+  height:420px;
+  overflow:auto;
+  border-radius:10px;
+}
+
+/* ---- FOOTER ---- */
+footer{
+  margin-top:20px;
+  color:var(--text-muted);
+  font-size:13px;
+}

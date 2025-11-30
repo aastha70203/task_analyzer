@@ -1,8 +1,7 @@
-# tasks/services/scorer.py
 from __future__ import annotations
 import math
 from datetime import date, datetime
-from typing import List, Dict, Tuple, Any, Optional, Set
+from typing import List, Dict, Tuple, Any, Optional
 
 DEFAULT_STRATEGIES = {
     'smart_balance':    {'u': 0.35, 'i': 0.35, 'e': 0.15, 'd': 0.15},
@@ -12,19 +11,6 @@ DEFAULT_STRATEGIES = {
 }
 
 class TaskScorer:
-    """
-    Service that calculates priority scores for a list of tasks.
-    Each task is a dict with keys:
-      - id (str or int)
-      - title (str)
-      - due_date (date or ISO string) optional
-      - estimated_hours (number) optional
-      - importance (1-10) optional
-      - dependencies (list of ids) optional
-
-    Returns: (sorted_results, cycles)
-    """
-
     def __init__(self,
                  tasks: List[Dict[str, Any]],
                  strategy: str = 'smart_balance',
@@ -32,31 +18,19 @@ class TaskScorer:
         self.raw_tasks = tasks
         self.today = date.today()
         self.weights = custom_weights if custom_weights else DEFAULT_STRATEGIES.get(strategy, DEFAULT_STRATEGIES['smart_balance'])
-        # normalize weights to sum 1
         s = sum(self.weights.values())
         if s <= 0:
             raise ValueError("Weights must sum to > 0")
         self.weights = {k: v / s for k, v in self.weights.items()}
-
-        # Normalized task dicts keyed by id for convenience
         self.tasks_by_id = {}
         for t in tasks:
             tid = t.get('id') or t.get('task_id') or str(id(t))
             self.tasks_by_id[str(tid)] = self._normalize_task(dict(t, id=str(tid)))
 
-    # -------------------------
-    # Public API
-    # -------------------------
     def analyze(self) -> Tuple[List[Dict[str, Any]], List[List[str]]]:
-        """
-        Analyze tasks and return (results_sorted_by_score, cycles_list)
-        Each result contains computed components, score, priority label, explanation, warnings.
-        """
         cycles = self._detect_cycles()
         cycle_ids = {node for cycle in cycles for node in cycle}
-
         blocked_counts = self._compute_blocked_counts()
-
         results = []
         for tid, task in self.tasks_by_id.items():
             u_score, days_diff = self._urgency_score(task.get('due_date'))
@@ -76,18 +50,16 @@ class TaskScorer:
                 self.weights['d'] * d_score
             )
 
-            # Overdue bonus scaled by importance
             if days_diff is not None and days_diff < 0:
                 days_overdue = abs(days_diff)
-                overdue_multiplier = 2.0  # configurable
+                overdue_multiplier = 2.0
                 overdue_cap = 30.0
-                overdue_bonus = min(overdue_cap, days_overdue * overdue_multiplier) * ( (task.get('importance') or 5) / 10.0 )
+                overdue_bonus = min(overdue_cap, days_overdue * overdue_multiplier) * ((task.get('importance') or 5) / 10.0)
                 raw += overdue_bonus
             else:
                 overdue_bonus = 0.0
 
             final_score = round(min(raw, 100.0), 1)
-
             result = {
                 'id': tid,
                 'title': task.get('title'),
@@ -108,11 +80,7 @@ class TaskScorer:
         sorted_results = sorted(results, key=lambda r: (r['score'], r['components']['importance'] * -1), reverse=True)
         return sorted_results, cycles
 
-    # -------------------------
-    # Internal helpers
-    # -------------------------
     def _normalize_task(self, t: Dict[str, Any]) -> Dict[str, Any]:
-        # Ensure types and defaults
         t_out = {}
         t_out['id'] = str(t.get('id'))
         t_out['title'] = t.get('title', '')[:250]
@@ -122,7 +90,6 @@ class TaskScorer:
         elif isinstance(due, (date, datetime)):
             t_out['due_date'] = due.date() if isinstance(due, datetime) else due
         else:
-            # attempt parse ISO
             try:
                 t_out['due_date'] = datetime.fromisoformat(str(due)).date()
             except Exception:
@@ -144,11 +111,6 @@ class TaskScorer:
         return t_out
 
     def _urgency_score(self, due_date: Optional[date]) -> Tuple[float, Optional[int]]:
-        """
-        Returns urgency score 0-100 and days_diff = (due - today)
-        Uses exponential decay: score = 100 * exp(-0.1 * days_diff) for days_diff >=0
-        Overdue -> base of 100 (then overdue bonus applied separately)
-        """
         if due_date is None:
             return 10.0, None
         days_diff = (due_date - self.today).days
@@ -161,17 +123,14 @@ class TaskScorer:
         return (max(1, min(10, importance)) / 10.0) * 100.0
 
     def _effort_score(self, est_hours: float) -> float:
-        # inverted logarithmic-like: 100 * (1 / (1 + 0.1 * h))
         h = max(0.0, float(est_hours))
         return 100.0 * (1.0 / (1.0 + 0.1 * h))
 
     def _dependency_score(self, blocked_count: int) -> float:
-        # saturation curve: 100 * (1 - exp(-alpha * blocked))
         alpha = 0.7
         return 100.0 * (1.0 - math.exp(-alpha * max(0, int(blocked_count))))
 
     def _compute_blocked_counts(self) -> Dict[str, int]:
-        # For every task, count how many other tasks depend on it
         counts = {tid: 0 for tid in self.tasks_by_id.keys()}
         for tid, task in self.tasks_by_id.items():
             for dep in task.get('dependencies', []):
@@ -180,11 +139,10 @@ class TaskScorer:
         return counts
 
     def _detect_cycles(self) -> List[List[str]]:
-        # Standard DFS cycle detection, returns list of cycles (list of node ids)
         WHITE, GRAY, BLACK = 0, 1, 2
         color = {tid: WHITE for tid in self.tasks_by_id.keys()}
         parent = {}
-        cycles: List[List[str]] = []
+        cycles = []
 
         def dfs(u: str):
             color[u] = GRAY
@@ -195,7 +153,6 @@ class TaskScorer:
                     parent[v] = u
                     dfs(v)
                 elif color[v] == GRAY:
-                    # found cycle: reconstruct
                     cycle = [v]
                     cur = u
                     while cur != v and cur in parent:
@@ -210,11 +167,10 @@ class TaskScorer:
             if color[node] == WHITE:
                 parent[node] = None
                 dfs(node)
-        # Deduplicate cycles (optional)
+
         unique = []
         seen_sets = set()
         for c in cycles:
-            s = tuple(c)
             ss = tuple(sorted(c))
             if ss not in seen_sets:
                 seen_sets.add(ss)
@@ -238,4 +194,3 @@ class TaskScorer:
         if primary == 'Quick Win' and e > 80:
             return "Quick win: small effort, easy to finish."
         return f"Prioritized mainly for {primary.lower()}."
-

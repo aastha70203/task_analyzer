@@ -1,29 +1,113 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Task Analyzer</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>Prioritiq — Intelligent Task Prioritization</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="/static/styles.css?v=2">
 </head>
-<body>
-  <div id="app">
-    <h1>Smart Task Analyzer</h1>
-    <!-- Input section -->
-    <div id="input-area">
-      <textarea id="bulk-json" placeholder='Paste tasks JSON array here'></textarea>
-      <select id="strategy">
-        <option value="smart_balance">Smart Balance</option>
-        <option value="fastest_wins">Fastest Wins</option>
-        <option value="high_impact">High Impact</option>
-        <option value="deadline_driven">Deadline Driven</option>
-      </select>
-      <button id="analyze-btn">Analyze Tasks</button>
-    </div>
 
-    <!-- Output -->
-    <div id="output-area"></div>
+<body>
+  <main class="container">
+
+    <header class="top">
+      <div class="brand">
+        <div>
+          <h1>Prioritiq</h1>
+          <p class="tag">Intelligent Task Prioritization</p>
+        </div>
+      </div>
+
+      <div class="right-controls">
+        <label class="theme-switch">
+          <input id="theme-toggle" type="checkbox" />
+          <span>Dark</span>
+        </label>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="left">
+        <label for="strategy">Strategy</label>
+        <select id="strategy">
+          <option value="smart_balance">Smart Balance</option>
+          <option value="fastest_wins">Fastest Wins</option>
+          <option value="high_impact">High Impact</option>
+          <option value="deadline_driven">Deadline Driven</option>
+        </select>
+
+        <label for="scope">Scope</label>
+        <select id="scope">
+          <option value="input">Input only</option>
+          <option value="db">DB suggestions</option>
+          <option value="all">Input + DB</option>
+        </select>
+
+        <label class="checkbox">
+          <input id="persist-checkbox" type="checkbox" />
+          Persist to DB
+        </label>
+
+        <button id="analyze-btn" class="btn-primary">Analyze</button>
+        <button id="clear-btn" class="ghost">Clear</button>
+      </div>
+
+      <div class="right">
+        <div class="trust">
+          <div class="trust-head">
+            <strong>Trust Toggle</strong> — See which factor drives the score
+          </div>
+          <div id="weights-legend" class="weights-legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="input-area">
+      <textarea id="bulk-json" placeholder='Paste JSON array here...' rows="8"></textarea>
+    </section>
+
+    <section id="meta" class="meta" hidden>
+      <div id="meta-info"></div>
+    </section>
+
+    <section id="output" class="output" hidden>
+      <table id="results-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>ID</th>
+            <th>Title</th>
+            <th class="col urgency">Urgency</th>
+            <th class="col importance">Importance</th>
+            <th class="col effort">Effort</th>
+            <th class="col dependency">Dependency</th>
+            <th>Overdue</th>
+            <th>Score</th>
+            <th>Priority</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <footer>
+      <small>Click a task row to view its dependency graph.</small>
+    </footer>
+  </main>
+
+  <!-- Dependency Graph Modal -->
+  <div id="dep-modal" class="dep-modal" aria-hidden="true">
+    <div class="dep-modal-inner">
+      <button id="dep-close" class="dep-close">Close</button>
+      <h3>Dependency Graph</h3>
+      <div id="dep-canvas" class="dep-canvas"></div>
+      <div class="dep-legend">
+        <small>Arrows point from dependent → prerequisite</small>
+      </div>
+    </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="/static/script.js?v=2"></script>
 </body>
 </html>
